@@ -13,11 +13,10 @@ TEST_GUILD_ID = int(os.getenv("TEST_GUILD_ID"))
 class MilitaryBot(commands.Bot):
 
     def __init__(self):
-        intents = discord.Intents.default()
-
+        
         super().__init__(
             command_prefix="!",
-            intents=intents
+            intents=discord.Intents.default()
         )
 
     async def setup_hook(self):
@@ -26,8 +25,12 @@ class MilitaryBot(commands.Bot):
 
         guild = discord.Object(id=TEST_GUILD_ID)
 
+        # INSTEAD OF THIS
         self.tree.copy_global_to(guild=guild)
         await self.tree.sync(guild=guild)
+        
+        # SWITCH TO THIS WHEN BOT IS READY
+        # await self.tree.sync()
 
 
 bot = MilitaryBot()

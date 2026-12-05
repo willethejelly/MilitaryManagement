@@ -230,12 +230,16 @@ class RequestApprovalView(discord.ui.View):
         interaction: discord.Interaction,
         button: discord.ui.Button
     ):
+        
+        
         if not await self.is_data_manager(interaction):
             await interaction.response.send_message(
                 "You are not authorized to approve requests.",
                 ephemeral=True
             )
             return
+        
+        await interaction.response.defer()
         
         request = await asyncio.to_thread(
             self.request_service.get_request,
@@ -256,7 +260,7 @@ class RequestApprovalView(discord.ui.View):
             interaction.user.id
         )
 
-        await interaction.response.edit_message(
+        await interaction.edit_original_response(
             content=(
                 f"**Request #{self.request_id} DENIED**\n"
                 f"Denied by: {interaction.user.mention}"
@@ -287,6 +291,8 @@ class RequestApprovalView(discord.ui.View):
             self.request_service.get_request,
             self.request_id
         )
+        
+        await interaction.response.defer()
 
         if request is None or request["status"] != "pending":
             await interaction.response.send_message(
@@ -325,9 +331,6 @@ class RequestApprovalView(discord.ui.View):
             view=None
         )
 
-
-
-REQUEST_CHANNEL_ID = int(os.getenv("REQUEST_CHANNEL_ID"))
 
 
 class RequestCommands(commands.Cog):
@@ -414,10 +417,13 @@ class RequestCommands(commands.Cog):
                 request
             )
 
-            channel = self.bot.get_channel(REQUEST_CHANNEL_ID)
+            channel = interaction.channel
 
-            if channel is None:
-                channel = await self.bot.fetch_channel(REQUEST_CHANNEL_ID)
+            if not isinstance(interaction.channel, discord.TextChannel):
+                await interaction.edit_original_response(
+                content="This command must be used in a server text channel."
+                )
+                return
 
             embed = discord.Embed(
                 title=f"ORBAT Change Request #{request_id}",
@@ -559,10 +565,13 @@ class RequestCommands(commands.Cog):
                 request
             )
 
-            channel = self.bot.get_channel(REQUEST_CHANNEL_ID)
-
-            if channel is None:
-                channel = await self.bot.fetch_channel(REQUEST_CHANNEL_ID)
+            channel = interaction.channel
+            
+            if not isinstance(interaction.channel, discord.TextChannel):
+                await interaction.edit_original_response(
+                content="This command must be used in a server text channel."
+                )
+                return
 
             embed = discord.Embed(
                 title=f"Point Addition Request #{request_id}",
@@ -739,12 +748,13 @@ class RequestCommands(commands.Cog):
                 request
             )
 
-            channel = self.bot.get_channel(REQUEST_CHANNEL_ID)
-
-            if channel is None:
-                channel = await self.bot.fetch_channel(
-                    REQUEST_CHANNEL_ID
+            channel = interaction.channel
+                        
+            if not isinstance(interaction.channel, discord.TextChannel):
+                await interaction.edit_original_response(
+                content="This command must be used in a server text channel."
                 )
+                return
 
             embed = discord.Embed(
                 title=f"Promotion Request #{request_id}",
@@ -981,12 +991,13 @@ class RequestCommands(commands.Cog):
                 request
             )
 
-            channel = self.bot.get_channel(REQUEST_CHANNEL_ID)
-
-            if channel is None:
-                channel = await self.bot.fetch_channel(
-                    REQUEST_CHANNEL_ID
+            channel = interaction.channel
+                        
+            if not isinstance(interaction.channel, discord.TextChannel):
+                await interaction.edit_original_response(
+                content="This command must be used in a server text channel."
                 )
+                return
 
             embed = discord.Embed(
                 title=f"ORBAT Addition Request #{request_id}",
@@ -1170,10 +1181,13 @@ class RequestCommands(commands.Cog):
                 request
             )
 
-            channel = self.bot.get_channel(REQUEST_CHANNEL_ID)
-
-            if channel is None:
-                channel = await self.bot.fetch_channel(REQUEST_CHANNEL_ID)
+            channel = interaction.channel
+                        
+            if not isinstance(interaction.channel, discord.TextChannel):
+                await interaction.edit_original_response(
+                content="This command must be used in a server text channel."
+                )
+                return
 
             embed = discord.Embed(
                 title=f"Unit Transfer Request #{request_id}",

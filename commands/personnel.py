@@ -199,7 +199,7 @@ class PersonnelCommands(commands.Cog):
         await interaction.response.defer(ephemeral=True)
 
         try:
-            personnel = self.personnel_service.find_personnel(str(member.id))
+            personnel = await asyncio.to_thread(self.personnel_service.find_personnel, str(member.id))
 
             if personnel is None:
                 await interaction.edit_original_response(
@@ -232,7 +232,8 @@ class PersonnelCommands(commands.Cog):
 
             old_value = getattr(personnel, field.value.lower())
             
-            self.personnel_service.modify_personnel(
+            await asyncio.to_thread(
+                self.personnel_service.modify_personnel,
                 str(member.id),
                 field.value,
                 new_value

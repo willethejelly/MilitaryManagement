@@ -48,3 +48,7 @@ Next steps
 Next steps
 
 Lastly you need to fill the fields in the .env file
+DISCORD_TOKEN=
+TEST_GUILD_ID=
+GOOGLE_SHEET_ID=
+DATA_MANAGER_ROLE_ID=
